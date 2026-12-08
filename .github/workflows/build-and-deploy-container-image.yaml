@@ -99,6 +99,12 @@ on:
         required: false
         default: ""
 
+      test-node-version:
+        type: string
+        description: Node.js version to use for the build and test process.
+        default: 26.x
+        required: false
+
       test-runner:
         type: string
         description: Test runner to use. Supported values are 'jest' and 'vitest'.
@@ -435,6 +441,7 @@ jobs:
           eslint-ext-patterns: ${{ inputs.eslint-ext-patterns }}
           eslint-configuration-file: ${{ inputs.eslint-configuration-file }}
           test-runner: ${{ inputs.test-runner }}
+          node-version: ${{ inputs.test-node-version }}
 
       - uses: neohelden/actions-library/build-and-test-with-gradle@main
         if: needs.prepare.outputs.gradle-available == 'true'
