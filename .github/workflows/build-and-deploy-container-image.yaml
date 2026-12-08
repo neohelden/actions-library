@@ -105,7 +105,6 @@ on:
         default: 26.x
         required: false
 
-        
       test-runner:
         type: string
         description: Test runner to use. Supported values are 'jest' and 'vitest'.
