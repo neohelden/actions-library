@@ -138,12 +138,12 @@ runs:
         if [ -n "$LOCAL_FILE" ] && \
           [ -f "$LOCAL_FILE" ]
         then
-          jq -n '{ allowlist: [ inputs.allowlist ] | add }' $LOCAL_FILE $GLOBAL_FILE > \
+          jq -n '{ high: true, allowlist: [ inputs.allowlist ] | add }' $LOCAL_FILE $GLOBAL_FILE > \
             $MERGED_FILE
 
           echo "Using audit-ci config: $(cat $MERGED_FILE)"
 
-          npx audit-ci --high --config=$MERGED_FILE
+          npx audit-ci --config=$MERGED_FILE
 
           commitMilliseconds=$(git log --format="%at" -- $FILE)
           sevenDaysInThePast=$(date --date '- 7days' +%s)
@@ -156,8 +156,10 @@ runs:
             exit 1
           fi
         else
-          echo "Using audit-ci config: $(cat $GLOBAL_FILE)"
-          npx audit-ci --high --config $GLOBAL_FILE
+          jq '. + {high: true}' $GLOBAL_FILE > $MERGED_FILE
+
+          echo "Using audit-ci config: $(cat $MERGED_FILE)"
+          npx audit-ci --config $MERGED_FILE
         fi
 
       shell: bash
