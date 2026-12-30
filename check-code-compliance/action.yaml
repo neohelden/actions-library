@@ -82,6 +82,10 @@ runs:
         TYPESCRIPT_DEFAULT_STYLE: prettier
         JAVASCRIPT_DEFAULT_STYLE: prettier
         DISABLE_ERRORS: "true"
+        # The MegaLinter v5 image ships Prettier 2.7.1, the repos use Prettier 3 (trailingComma: all by default).
+        # Prettier 2 would strip those trailing commas, so every changed file got a false finding.
+        # The prettier check of build-and-test already runs with the Prettier version of the repo.
+        DISABLE_LINTERS: TYPESCRIPT_PRETTIER,JAVASCRIPT_PRETTIER
     - name: Archive mega linter artifacts
       if: (success() || failure()) && github.event_name == 'pull_request'
       uses: actions/upload-artifact@v4
