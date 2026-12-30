@@ -90,6 +90,9 @@ runs:
         TYPESCRIPT_DEFAULT_STYLE: prettier
         JAVASCRIPT_DEFAULT_STYLE: prettier
         DISABLE_ERRORS: "true"
+        # In MegaLinter v10 ts-standard ignores TYPESCRIPT_DEFAULT_STYLE. Its style (single quotes, no semicolons)
+        # contradicts Prettier and would flag every changed TS file.
+        DISABLE_LINTERS: TYPESCRIPT_STANDARD
     - name: Archive mega linter artifacts
       if: (success() || failure()) && github.event_name == 'pull_request'
       uses: actions/upload-artifact@v4
