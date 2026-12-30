@@ -72,28 +72,24 @@ runs:
       if: github.event_name == 'pull_request'
       id: ml
       # You can override MegaLinter flavor used to have faster performances
-      # More info at https://megalinter.github.io/flavors/
-      uses: oxsecurity/megalinter/flavors/javascript@v5
+      # More info at https://megalinter.io/latest/flavors/
+      # Pinned to an exact version: the bundled linter versions (e.g. Prettier) change with every release.
+      # Dependabot opens a PR for new versions.
+      uses: oxsecurity/megalinter/flavors/javascript@v10.2.0
       env:
         # All available variables are described in documentation
-        # https://megalinter.github.io/configuration/
+        # https://megalinter.io/latest/configuration/
         VALIDATE_ALL_CODEBASE: ${{ github.event_name == 'push' && github.ref == github.event.repository.default_branch }} # Validates all source when push on main, else just the git diff with main. Override with true if you always want to lint all sources
         GITHUB_TOKEN: ${{ github.token }}
         TYPESCRIPT_DEFAULT_STYLE: prettier
         JAVASCRIPT_DEFAULT_STYLE: prettier
         DISABLE_ERRORS: "true"
-        # The MegaLinter v5 image ships Prettier 2.7.1, the repos use Prettier 3 (trailingComma: all by default).
-        # Prettier 2 would strip those trailing commas, so every changed file got a false finding.
-        # The prettier check of build-and-test already runs with the Prettier version of the repo.
-        DISABLE_LINTERS: TYPESCRIPT_PRETTIER,JAVASCRIPT_PRETTIER
     - name: Archive mega linter artifacts
       if: (success() || failure()) && github.event_name == 'pull_request'
       uses: actions/upload-artifact@v4
       with:
         name: MegaLinter reports
-        path: |
-          report
-          mega-linter.log
+        path: megalinter-reports
 
     - name: Load global audit-ci config
       shell: bash
