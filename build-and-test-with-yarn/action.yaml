@@ -88,6 +88,10 @@ inputs:
     description: Test runner to use. Supported values are 'jest' and 'vitest'.
     default: jest
     required: false
+  node-version:
+    description: Node.js version to use for the build and test process.
+    default: 24.x
+    required: false
 
 runs:
   using: "composite"
@@ -95,7 +99,7 @@ runs:
   steps:
     - uses: actions/setup-node@v3
       with:
-        node-version: "22.x"
+        node-version: ${{ inputs.node-version }}
 
     - name: Branch name
       id: extract_branch
