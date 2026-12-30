@@ -16,7 +16,9 @@
     "mkdir",
     "megalint",
     "neap",
-    "cyclonedx"
+    "cyclonedx",
+    "oxsecurity",
+    "yarnrc"
   ],
   "import": [
     "@cspell/dict-fullstack/cspell-ext.json",

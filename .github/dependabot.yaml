@@ -9,7 +9,10 @@ registries:
 
 updates:
   - package-ecosystem: "github-actions"
-    directory: "/"
+    directories:
+      - "/"
+      # composite actions live in their own folders, "/" only covers .github/workflows
+      - "/check-code-compliance"
     schedule:
       interval: daily
       time: "02:00"

@@ -1,2 +1,5 @@
 PRE_COMMANDS:
-  - command: npm install -g @cspell/dict-public-licenses @cspell/dict-typescript @cspell/dict-de-de @cspell/dict-fullstack @cspell/dict-bash
+  # Local install (no -g): with cwd root MegaLinter installs into /node-deps/node_modules,
+  # which is on NODE_PATH, so cspell resolves the imports in .cspell.json.
+  - command: npm install @cspell/dict-public-licenses @cspell/dict-typescript @cspell/dict-de-de @cspell/dict-fullstack @cspell/dict-bash
+    cwd: root

@@ -68,28 +68,37 @@ runs:
         cp "${{ github.action_path }}/.yamllint.yml" ./.yamllint.yml
         cp "${{ github.action_path }}/.mega-linter.yml" ./.mega-linter.yml
 
+    - name: Free disk space for MegaLinter
+      if: github.event_name == 'pull_request'
+      # The MegaLinter image plus the vulnerability databases of trivy and grype do not fit on a default runner disk
+      shell: bash
+      run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+
     - name: MegaLinter
       if: github.event_name == 'pull_request'
       id: ml
       # You can override MegaLinter flavor used to have faster performances
-      # More info at https://megalinter.github.io/flavors/
-      uses: oxsecurity/megalinter/flavors/javascript@v5
+      # More info at https://megalinter.io/latest/flavors/
+      # Pinned to an exact version: the bundled linter versions (e.g. Prettier) change with every release.
+      # Dependabot opens a PR for new versions.
+      uses: oxsecurity/megalinter/flavors/javascript@v10.2.0
       env:
         # All available variables are described in documentation
-        # https://megalinter.github.io/configuration/
+        # https://megalinter.io/latest/configuration/
         VALIDATE_ALL_CODEBASE: ${{ github.event_name == 'push' && github.ref == github.event.repository.default_branch }} # Validates all source when push on main, else just the git diff with main. Override with true if you always want to lint all sources
         GITHUB_TOKEN: ${{ github.token }}
         TYPESCRIPT_DEFAULT_STYLE: prettier
         JAVASCRIPT_DEFAULT_STYLE: prettier
         DISABLE_ERRORS: "true"
+        # In MegaLinter v10 ts-standard ignores TYPESCRIPT_DEFAULT_STYLE. Its style (single quotes, no semicolons)
+        # contradicts Prettier and would flag every changed TS file.
+        DISABLE_LINTERS: TYPESCRIPT_STANDARD
     - name: Archive mega linter artifacts
       if: (success() || failure()) && github.event_name == 'pull_request'
       uses: actions/upload-artifact@v4
       with:
         name: MegaLinter reports
-        path: |
-          report
-          mega-linter.log
+        path: megalinter-reports
 
     - name: Load global audit-ci config
       shell: bash
